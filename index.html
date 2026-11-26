@@ -47,7 +47,18 @@
   .recite-text .zh { display: block; }
   .recite-text .en { display: block; color: #888; font-style: italic; font-size: 13px; margin-top: 4px; }
   .recite-text .blank { color: #bbb; }
-  .example-tip { font-size: 12px; color: #999; margin-top: 6px; }
+  .example-tip { font-size: 12px; color: #999; margin-top: 6px; } 
+ /* ===== 新增：管理功能样式 ===== */
+.quote-card-manage { position:relative; }
+.quote-delete-btn { position:absolute; top:8px; right:8px; background:#fee; color:#e74c3c; border:1px solid #fcc; border-radius:4px; font-size:11px; padding:2px 6px; cursor:pointer; opacity:0; transition:opacity 0.2s; }
+.quote-card-manage:hover .quote-delete-btn { opacity:1; }
+.manage-mode .quote-card-manage .quote-delete-btn { opacity:1; }
+.tag-filter { display:inline-block; padding:3px 10px; background:#f0f0f5; border-radius:12px; font-size:12px; color:#555; margin:3px; cursor:pointer; border:1px solid transparent; }
+.tag-filter.active { background:#e8f0fe; color:#6a82fb; border-color:#6a82fb; }
+.tag-filter:hover { background:#e0e0eb; }
+.tag-item { display:inline-block; padding:2px 8px; background:#fef3e2; border-radius:8px; font-size:11px; color:#e67e22; margin:2px; }
+.modal-mask { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.3); z-index:200; display:flex; align-items:center; justify-content:center; }
+.modal-mask .modal-inner { background:#fff; border-radius:12px; padding:20px; width:90%; max-width:400px; max-height:80vh; overflow-y:auto; }
 </style>
 </head>
 <body>
