@@ -74,7 +74,7 @@
 <div id="chensong" class="tab-content active">
   <div class="card">
     <div class="card-header">
-      <span>晨诵（每日诵读与自检）</span>
+      <span>晨诵（每日开场 · 诵读与自检）</span>
     </div>
     <div class="quote-box" id="reciteDisplay">
       <div class="quote-cn" id="reciteCn">我承认此刻的焦虑，但不被它定义。</div>
@@ -88,7 +88,7 @@
 
   <div class="card">
     <div class="card-header">晨诵 · 手动输入</div>
-    <textarea class="input-area" id="manualReciteInput" placeholder="在此抄录你喜欢的短句 / 格言 / 今日提醒，可多行"></textarea>
+    <textarea class="input-area" id="manualReciteInput" placeholder="在此抄录你喜欢的短句 / 宣言 / 今日提醒，可多行"></textarea>
     <button class="btn btn-black" onclick="saveManualRecite()">💾 保存并设为当前</button>
   </div>
 
@@ -223,24 +223,5416 @@ let allTags = JSON.parse(localStorage.getItem('soulmate_all_tags') || '[]');
 let manageMode = false;
 let activeTagFilter = null;
 
+const MORNING_CAT = "晨诵摘录";
+function ensureMorningCat() {
+  if(!customCategories.includes(MORNING_CAT)) { customCategories.push(MORNING_CAT); saveCustomCats(); refreshMainCatSelect(); }
+}
 function saveCustomQuotes() { localStorage.setItem('soulmate_custom_quotes', JSON.stringify(customQuoteList)); }
 function saveCustomCats() { localStorage.setItem('soulmate_custom_cats', JSON.stringify(customCategories)); }
 function saveAllTags() { localStorage.setItem('soulmate_all_tags', JSON.stringify(allTags)); }
 
 // ========== 内置格言 ==========
 const nourishQuotes = [
-  {id:1,cn:"允许自己有低谷，正如允许自己有高峰。",en:"Allow yourself the lows, as you allow the highs.",cat:"自我接纳"},
-  {id:2,cn:"你不需要立刻变好，你只需要不放弃。",en:"You don't need to get better instantly, just don't give up.",cat:"自我接纳"},
-  {id:3,cn:"当下的困顿，是未来故事的铺垫。",en:"Today's confusion is the foreshadowing of tomorrow's story.",cat:"生命意义"},
-  {id:4,cn:"把大目标拆成小步骤，今天只走一步。",en:"Break big goals into small steps; take one today.",cat:"拆解繁杂"},
-  {id:5,cn:"焦虑的反面不是平静，而是具体。",en:"The opposite of anxiety is not calm, but specificity.",cat:"焦虑安抚"},
-  {id:6,cn:"你已度过此前所有艰难日子，今天也能。",en:"You've survived all hard days so far; today too.",cat:"焦虑安抚"},
-  {id:7,cn:"完成比完美更重要，先跑通再优化。",en:"Done is better than perfect; ship first, refine later.",cat:"行动破局"},
-  {id:8,cn:"行动是打破内耗的唯一武器。",en:"Action is the only weapon against overthinking.",cat:"行动破局"},
-  {id:9,cn:"接纳自己，是改变的开始。",en:"Self-acceptance is the start of change.",cat:"自我接纳"},
-  {id:10,cn:"生命的意义在于体验，而非抵达。",en:"Life's meaning lies in experiencing, not arriving.",cat:"生命意义"},
-  {id:11,cn:"复杂的事，先做最确定的那部分。",en:"For complex tasks, do the most certain part first.",cat:"拆解繁杂"},
-  {id:12,cn:"深呼吸，此刻你只需面对眼前这一件。",en:"Breathe deeply; right now, face only this one thing.",cat:"焦虑安抚"}
+ {
+  "cn": "未来的事，交给未来的你；此刻的你，只负责此刻。",
+  "en": "Leave tomorrow's burdens to tomorrow's you.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你担心的那件事，九成都不会发生；剩下的那一成，你也扛得住。",
+  "en": "Nine of ten worries never happen; the last one you can handle.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "焦虑是大脑在空转，引擎声很大，车却没动。",
+  "en": "Anxiety is an idling engine: loud, but going nowhere.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把恐惧写下来，它就从洪水变成了一条小溪。",
+  "en": "Write fear down, and it shrinks from flood to stream.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不需要准备好了才开始，开始了才会慢慢准备好。",
+  "en": "You needn't be ready to start; you get ready by starting.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "深呼吸四次，让身体先于头脑安静下来。",
+  "en": "Four deep breaths: let the body calm before the mind.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "此刻最坏的结果，往往只是「有点难堪」。",
+  "en": "The worst case right now is usually just a little awkward.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一」换成「就算」，焦虑就落地了。",
+  "en": "Swap 'what if' for 'even if', and anxiety lands.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "夜晚会把问题放大三倍，白天再看看，它其实不大。",
+  "en": "Night triples problems; by daylight they look small.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许事情不完美地推进，比完美地停滞强得多。",
+  "en": "Imperfect progress beats perfect paralysis.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是焦虑，你是「正在焦虑的人」——它来了，也会走。",
+  "en": "You are not anxiety; you are one who feels it. It comes and goes.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "先做十分钟最不讨厌的那件事，情绪会跟上动作。",
+  "en": "Do the least-bad task for ten minutes; feelings follow action.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不需要向任何人证明你很忙、很累、很撑得住。",
+  "en": "You owe no one proof of how busy or tough you are.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "很多焦虑，本质是「想要确定」；而人生本就不提供确定。",
+  "en": "Anxiety is often the wish for certainty—life offers none.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把手机扣过去二十分钟，山洪会退成溪水。",
+  "en": "Face the phone down for twenty minutes; the flood recedes.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你现在的位置，是过去所有选择的必然结果，不必苛责。",
+  "en": "Where you stand is the sum of past choices; go easy.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "能说出「我害怕」，就已经比害怕大了一点。",
+  "en": "Saying 'I'm afraid' already makes you bigger than the fear.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不要在最饿、最累、最晚的时候做重大决定。",
+  "en": "Never decide big things when hungry, tired, or late.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我做不到」改成「我还做不到」，中间差着一整条路。",
+  "en": "'I can't' vs 'I can't yet'—a whole road apart.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "同一件事想第三遍时，请动手，而不是想第四遍。",
+  "en": "On the third replay, act—don't think a fourth time.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "给别人留的余地，也请给自己留一份。",
+  "en": "The grace you grant others, grant yourself some.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你害怕的常常不是失败，而是被看见失败。",
+  "en": "You fear not failing, but being seen failing.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把大浪拆成小浪，一次只过一个。",
+  "en": "Break big waves into small ones; cross one at a time.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今天什么都不做，天也不会塌；但做了，你会踏实一点。",
+  "en": "Doing nothing today won't collapse the sky; doing something steadies you.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "给情绪命名，它就从浓雾变成了一张清单。",
+  "en": "Name the feeling: fog becomes a checklist.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "反复确认并不能消除不安，只会训练你更不安。",
+  "en": "Rechecking won't kill unease; it trains more of it.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "慢一点不是落后，是让节奏回到你能听见自己的音量。",
+  "en": "Slower isn't behind; it's the volume where you hear yourself.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你已经在正确的方向上了，只是还没走到能看见成果的地方。",
+  "en": "You're on the right road, just not yet where it pays off.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "焦虑多在「想」与「做」的缝隙里生长，动手就是填缝。",
+  "en": "Anxiety grows in the gap between thought and deed—act to fill it.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我应该」换成「我选择」，肩膀就松了。",
+  "en": "Swap 'I should' for 'I choose', and shoulders drop.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今天不必赢，只要不退出。",
+  "en": "You needn't win today; just don't quit.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是没有时间，你只是把时间都给了担心。",
+  "en": "You don't lack time; you gave it to worry.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把明天的待办写在今天晚上，明早的大脑会感谢你。",
+  "en": "Write tomorrow's list tonight; morning-you will thank you.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "情绪像天气，你不是天气，你是等天气过去的那个人。",
+  "en": "Feelings are weather; you're the one who waits it out.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不要和焦虑辩论，请它坐一会儿，然后继续做事。",
+  "en": "Don't argue with anxiety—offer it a seat, then get on.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "最消耗人的从来不是困难，是「万一不行怎么办」。",
+  "en": "What drains you isn't the hard thing, but 'what if it fails'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不需要被所有人理解，只需要被自己认领。",
+  "en": "You needn't be understood by all, only claimed by yourself.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把注意力从「结果」移到「下一步」，人就着陆了。",
+  "en": "Move focus from outcome to next step, and you land.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "有些担心只是因为你太久没休息了。",
+  "en": "Some worry is just that you've rested too little.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把手放在胸口，感受它仍在跳——这一刻你是安全的。",
+  "en": "Hand on chest: it's still beating. You're safe right now.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不必消灭焦虑，只需不让它替你开车。",
+  "en": "You needn't kill anxiety, only keep it off the wheel.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把未知写成一个具体问题，未知就从怪物变成了题目。",
+  "en": "Turn the unknown into one concrete question; monster becomes problem set.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你已经反复证明过：你扛得住。",
+  "en": "You've proven it, repeatedly: you can carry it.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把生活里的「必须」减去一半，剩下的才是真的重要。",
+  "en": "Halve the 'musts'; what's left is what matters.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "此刻的慌张，多数会在一周后被你忘记。",
+  "en": "Most of today's panic will be forgotten in a week.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "给自己一个「担忧时间」，其余时刻请它稍候。",
+  "en": "Keep a worry hour; ask it to wait the rest of the day.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "别用别人的时间表，丈量你自己的路。",
+  "en": "Don't measure your road by someone else's clock.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把大目标从「一个梦」改写成「三件事」，梦就落地了。",
+  "en": "Turn the dream into three tasks, and it lands.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你害怕开始，是因为你把第一步想得太重了。",
+  "en": "You dread starting because you made step one too heavy.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚睡个好觉，是对明天最好的准备工作。",
+  "en": "A good night's sleep is the best prep for tomorrow.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不确定的年代里，稳定的作息就是你自己的锚。",
+  "en": "In uncertain times, a steady routine is your anchor.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够好」改成「我正在变好」，这是事实。",
+  "en": "Change 'not good enough' to 'getting better'—that's factual.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不需要一直在线，离线的人也能把事情做成。",
+  "en": "You needn't be always-on; offline people get things done too.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "焦虑时先喝水、再吃饭、然后才想问题。",
+  "en": "Anxious? Water first, food second, thinking third.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「如果失败」那话倒过来问：「如果成了呢？」",
+  "en": "Reverse 'what if I fail' into 'what if I succeed?'",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "让你痛苦的常是想象中的观众，而他们并不在场。",
+  "en": "The audience hurting you is imagined—and absent.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把问题写在纸上，它就离开了你的脑子。",
+  "en": "Put it on paper; it leaves your head.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今天允许自己只做六十分，明天再补上四十分。",
+  "en": "Allow a sixty today; make up forty tomorrow.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "别把一次失误写成一整章的结局。",
+  "en": "Don't write one slip as the ending of the whole chapter.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把焦虑当成一封提醒信，读两行，然后放下。",
+  "en": "Treat worry as a memo: read two lines, put it down.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是不够努力，你只是努力的方向还没校准。",
+  "en": "You're not lazy; your effort just isn't aimed yet.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "最坏的情况下，你依旧会有明天。",
+  "en": "Even at worst, you'll still have tomorrow.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "别在情绪的浪尖上做减法，等它退一退再说。",
+  "en": "Don't subtract at the wave's crest; wait for the water to fall.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「来不及了」换成「现在开始」，你就能省下自责的时间。",
+  "en": "Swap 'too late' for 'start now'—and save the self-blame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你在意的很多事，一年后连你自己都想不起来了。",
+  "en": "Much you obsess over, you'll forget within a year.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把选择变少一点，焦虑就少一半。",
+  "en": "Fewer choices, half the anxiety.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "只要不停止，慢就是最快的方式。",
+  "en": "If you don't stop, slow is the fastest way.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不要让「还没准备好」成为永久的休止符。",
+  "en": "Don't let 'not ready' become a permanent rest.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放回呼吸，你就回到了此刻。",
+  "en": "Back to the breath, back to now.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "焦虑的解药不是想通，是做通。",
+  "en": "The cure isn't thinking it through; it's doing it through.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你比自己以为的更耐磨，这一点你已多次验证。",
+  "en": "You're more durable than you think—proven, more than once.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做好这件事」改成「我先做这件事」。",
+  "en": "Change 'I must do this well' to 'I'll just do this'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "给不确定性留个座位，别总给它整个舞台。",
+  "en": "Give uncertainty a seat, not the whole stage.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把今天的难，写成明天的故事素材。",
+  "en": "Turn today's hard into tomorrow's material.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "别把休息当作奖励，请先把它当作必要。",
+  "en": "Treat rest as necessary, not as a reward.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你并不需要时时保持镇定，你只需要不时回到轨道。",
+  "en": "You needn't be calm always, only often back on track.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「为什么是我」换成「那就从我这里开始」。",
+  "en": "Swap 'why me' for 'then let it start with me'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "情绪来时别急着分析，先给它二十分钟。",
+  "en": "When feelings hit, wait twenty minutes before analyzing.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你没有被落下，你只是在自己的时区里。",
+  "en": "You're not behind; you're in your own time zone.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一搞砸」想清楚，你会发现后果也可承受。",
+  "en": "Picture the worst clearly—you'll find it bearable.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "少看两眼别人的进度，多看两眼自己的脚下。",
+  "en": "Less at others' progress, more at your own feet.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "焦虑常常是「太在意却太无力」，那就先捡起一件有力的小事。",
+  "en": "Anxiety: too much care, too little agency. Pick up one small doable thing.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把房间整理一平米，心也会跟着整齐一块。",
+  "en": "Tidy one square meter; a piece of the mind follows.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你值得一种不必时刻紧绷的生活。",
+  "en": "You deserve a life without constant tension.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把大任务先做出一个难看的初稿，人就敢下手了。",
+  "en": "Make an ugly first draft—then you'll dare proceed.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "时间不会治愈一切，但会给你处理一切的机会。",
+  "en": "Time cures nothing, yet gives you the chance to handle everything.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许别人失望，是你自由的开始。",
+  "en": "Letting others be disappointed is where freedom starts.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我必须搞定」换成「我尽力而为，然后放手」。",
+  "en": "Replace 'I must nail it' with 'I'll try, then let go'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不要用熬夜来偷时间，那是向明天借高利贷。",
+  "en": "Don't steal time by staying up—that's borrowing at usury from tomorrow.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "此刻你唯一需要处理的，是眼前的这一件。",
+  "en": "Only this one thing needs your handling right now.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你已经从无数次「过不去」里过去了。",
+  "en": "You've passed through countless 'impossible' moments.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把注意力交给动作，情绪自己会安静。",
+  "en": "Give attention to motion; emotion quiets itself.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "担心不会让结果变好，但准备会。",
+  "en": "Worry won't improve the outcome; preparation will.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我很焦虑」说成「我有很多在乎的事」，感受会不同。",
+  "en": "Say 'I care a lot' instead of 'I'm anxious'—it feels different.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "先照顾身体，再处理问题：你会快得多。",
+  "en": "Care for the body, then the problem: you'll be far faster.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不要把沉默的夜晚当成审讯室。",
+  "en": "Don't turn the quiet night into an interrogation room.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一步到位」换成「一步一步」，路就出现了。",
+  "en": "Swap 'one giant leap' for 'one step', and a road appears.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不需要成为更厉害的人，你只需要成为更稳的人。",
+  "en": "Be steadier, not fancier.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把问题交给时间之前，先交给纸笔。",
+  "en": "Before giving it to time, give it to paper and pen.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "此刻的慌，是身体在提醒你：该照顾自己了。",
+  "en": "Today's panic is your body saying: take care of me.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "世界不会因为你的一个失误而停摆。",
+  "en": "The world will not halt over your single mistake.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把焦虑当成噪音，不必关掉，只需调小。",
+  "en": "Treat anxiety as noise: not off, just lower.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "慢慢来，比较快——因为你不用来回返工。",
+  "en": "Slow is smooth, smooth is fast—no rework.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我不行」后面的那句「现在还」说出来。",
+  "en": "Say the words 'not yet' after 'I can't'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你有权在没准备好的时候，仍然迈步。",
+  "en": "You may step forward even while unready.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "先做五分钟，动力是做出来的，不是等出来的。",
+  "en": "Do five minutes. Motivation is made, not waited for.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "完成比完美便宜得多，也珍贵得多。",
+  "en": "Done is cheaper than perfect—and more precious.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "烂开始好过没开始，动起来才有修正的机会。",
+  "en": "A bad start beats no start; motion earns revision.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别等灵感，灵感常常在你敲下第一行后才来。",
+  "en": "Don't wait for inspiration—it arrives after line one.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要写报告」改成「我要写第一行」。",
+  "en": "Change 'write the report' to 'write line one'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "行动是治内耗唯一被验证过的药。",
+  "en": "Action is the only proven cure for overthinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先跑通，再优化；先上线，再体面。",
+  "en": "Ship it working, then make it pretty.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "你今天不做的，明天要花三倍的力气做。",
+  "en": "What you skip today costs triple tomorrow.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把最难的那件事放在精力最好的两小时里。",
+  "en": "Put the hardest task in your best two hours.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "不要重排计划，先执行现有计划的一小段。",
+  "en": "Don't replan—execute a slice of the current plan.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "在不确定里做小实验，比在原地做大推演划算。",
+  "en": "Small experiments beat big armchair deductions.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "今天最重要的不是做完，而是启动。",
+  "en": "Today's win is starting, not finishing.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别追求状态，追求动作：状态会自己追上来。",
+  "en": "Chase action, not mood; mood catches up.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把任务切到「二十分钟内能做完」的尺寸。",
+  "en": "Cut tasks to a twenty-minute size.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "做决定的时间，不要超过执行它的时间。",
+  "en": "Don't spend longer deciding than doing.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先交付一个粗糙的版本，再听反馈改进。",
+  "en": "Deliver rough, then improve on feedback.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "你不需要新计划，你需要旧计划的第一步。",
+  "en": "You don't need a new plan; you need step one of the old one.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我明天开始」改成「我现在开始两分钟」。",
+  "en": "Swap 'tomorrow' for 'two minutes now'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "凡是能两分钟做完的，立刻做完。",
+  "en": "If it takes two minutes, do it now.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把注意力从「做得好不好」转到「有没有做」。",
+  "en": "Shift focus from quality to whether it's done.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "开始之前的所有准备，超过三成就算拖延。",
+  "en": "Prep beyond thirty percent is procrastination.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "不要找整块时间，整块时间是做出来的。",
+  "en": "Don't find big blocks—make them by starting.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「没做完」记成「完成了百分之几」，你会更有力气。",
+  "en": "Log percent done, not 'undone'—it gives energy.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先做出一个能被人看见的东西，哪怕它很丑。",
+  "en": "Make something visible, however ugly.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "动一次手，胜过想十次明白。",
+  "en": "One act beats ten epiphanies.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把明天要做的第一件事，今晚就摆到桌上。",
+  "en": "Tonight, set out tomorrow's first task.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别等心情好，好心情往往在干完活之后才出现。",
+  "en": "Don't wait to feel good—it comes after the work.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把目标写成动词，别写成名词。",
+  "en": "Write goals as verbs, not nouns.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "你不需要自律，你需要把阻力降到足够低。",
+  "en": "You don't need discipline; you need less friction.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "每天固定时间做固定小事，比偶尔的爆发更可靠。",
+  "en": "A fixed small act beats an occasional burst.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「做不到」翻译成「步骤不清」，然后去清步骤。",
+  "en": "Translate 'can't' into 'unclear steps', then clarify.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先回应，再完善：一句话也算回应。",
+  "en": "Respond first, perfect later—one line counts.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "有用的不是完美计划，是被执行过的计划。",
+  "en": "What works isn't the perfect plan, but the executed one.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把最难的一步拆成三个更蠢的小步。",
+  "en": "Split the hardest step into three dumber ones.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "今天只完成「一件事」，其余都是奖励。",
+  "en": "One thing done today; the rest is bonus.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "不要优化一个还没存在的系统。",
+  "en": "Don't optimize a system that doesn't exist yet.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等我有空」改成「我先安排时间」。",
+  "en": "Swap 'when I'm free' for 'I'll make time'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "做对了方向，慢一点也不算耽误。",
+  "en": "Right direction, slow pace—still not delayed.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把任务完成到「可交付」，就够了。",
+  "en": "'Deliverable' done is enough.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "行动带来的反馈，比思考带来的安心更有价值。",
+  "en": "Feedback from acting beats comfort from thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别谈方法论，先做一次完整的最小版本。",
+  "en": "Skip the methodology; ship one minimal full pass.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "第一版的作用是被推翻，不是被膜拜。",
+  "en": "V1 exists to be torn down, not worshipped.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要准备充分」改成「我先出手一次」。",
+  "en": "Swap 'be fully ready' for 'take one swing'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "会做的人不一定是聪明人，是开始得早的人。",
+  "en": "The capable aren't the clever—they started early.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把今天的推进量记下来，进步会变成可见的。",
+  "en": "Log today's progress; growth becomes visible.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我没时间」换成「这不是我的优先项」。",
+  "en": "Swap 'no time' for 'not a priority'—then decide.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先完成闭环，再谈体面与规模。",
+  "en": "Close the loop first; talk polish and scale later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "任务的阻力如果太大，不是你懒，是它太大了。",
+  "en": "If a task feels heavy, it's too big—not you too lazy.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「明天再说」改成「现在先说一句」。",
+  "en": "Swap 'tomorrow' for 'one line now'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把选择预设好，减少每天的 decision 消耗。",
+  "en": "Pre-decide, to spend fewer decisions daily.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "每个大成果，一开始都是个不起眼的小动作。",
+  "en": "Every big result began as a boring small act.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「学习」改成「做出一个能用的东西」。",
+  "en": "Change 'study' to 'build something usable'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "每天推进一寸，一年就是三丈。",
+  "en": "An inch a day is many meters a year.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别把计划美化得太好，它能被执行就够了。",
+  "en": "Don't beautify the plan; executable is enough.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等状态」换成「用动作带状态」。",
+  "en": "Replace 'wait for mood' with 'mood via motion'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "你只需要赢下今天的第一个五分钟。",
+  "en": "Win today's first five minutes. That's all.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「认真准备」的时间上限设成三成。",
+  "en": "Cap 'serious prep' at thirty percent.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把不想做的事，先做「一版最糟的」。",
+  "en": "For the dreaded task, make the worst draft first.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "行动会制造信息，信息会制造下一步。",
+  "en": "Action creates information; information creates the next step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先出手的人掌握节奏，等待的人交出节奏。",
+  "en": "The one who moves sets the pace.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做到最好」改成「我要做完这一遍」。",
+  "en": "Swap 'best' for 'one full pass'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "完成度百分之百的粗糙，胜过百分之十的精美。",
+  "en": "Rough at 100% beats polished at 10%.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "不要为没发生的问题优化。",
+  "en": "Don't optimize for problems that haven't happened.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我想明白了再做」改成「做了才能想明白」。",
+  "en": "Swap 'understand then do' for 'do then understand'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把任务降到「不可能失败」的门槛。",
+  "en": "Lower the task below the 'impossible to fail' line.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "每天先吃那只最难看的青蛙，剩下的都好说。",
+  "en": "Eat the ugliest frog first; the rest is easy.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先给出一个答案，再把它修好。",
+  "en": "Give an answer first, then fix it.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还不够格」改成「我先做一次试试」。",
+  "en": "Swap 'not qualified' for 'let me try once'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把复杂的事先做出流程图，再谈优化。",
+  "en": "Flowchart it before optimizing it.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等时机」改成「制造时机」。",
+  "en": "Swap 'wait for timing' for 'make the timing'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "结果的差距，多数来自起手速度。",
+  "en": "Most outcome gaps come from starting speed.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把想学的知识，变成一次动手的输出。",
+  "en": "Turn study into one piece of output.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别怕做错，怕的是一直不做所以一直不知错。",
+  "en": "Fear not being wrong, but never doing and never knowing.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "用最小的代价试一次，比空想三个月值钱。",
+  "en": "One cheap experiment beats three months of fantasy.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要坚持」改成「我把它变简单到能坚持」。",
+  "en": "Swap 'persist' for 'make it simple enough to persist'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把手上的事做完一件，比开十件新头更有用。",
+  "en": "Finishing one beats opening ten.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等灵感」换成「先写三句烂的」。",
+  "en": "Swap 'wait for inspiration' for 'three bad lines'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "行动不需要仪式感，需要的是下一个动作。",
+  "en": "Action needs no ritual, only the next move.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把今天的任务减到三件，你能全部完成。",
+  "en": "Cut today to three tasks—you'll finish them all.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先跑通最小闭环，再谈规模与美感。",
+  "en": "Close the smallest loop, then scale and prettify.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别在纸上赢，要在地上赢。",
+  "en": "Win on the ground, not on paper.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我没准备好」改写成「我准备好了第一步」。",
+  "en": "Rewrite 'not ready' as 'ready for step one'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把大项目先做成「能演示的版本」。",
+  "en": "Make the big project demo-able first.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "每天在同一时间启动，坚持会变得省力。",
+  "en": "Start at the same hour daily; persistence gets cheaper.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「再想想」设成最多一次。",
+  "en": "Allow 'let me think' exactly once.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「做不到」换成「还没找到方法」，然后去找。",
+  "en": "Swap 'can't' for 'haven't found the way'—then find it.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "做十次不及格的尝试，比一次完美的空想更接近答案。",
+  "en": "Ten failing tries beat one perfect fantasy.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要努力」翻译成具体的一个动作。",
+  "en": "Translate 'I'll work hard' into one concrete act.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "完成的作品会说话，完美的计划不会。",
+  "en": "Finished work speaks; perfect plans don't.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把阻力前置：今天做难的，明天做容易的。",
+  "en": "Front-load friction: hard today, easy tomorrow.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「太难了」改成「我拆得不够细」。",
+  "en": "Swap 'too hard' for 'I haven't split it enough'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先做出一个能被使用的东西，其他都是补充。",
+  "en": "Make it usable first; everything else is garnish.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "行动的速度，是普通人唯一能拉开的距离。",
+  "en": "Speed of action is the only gap ordinary people can open.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把学习变成产出，知识才会留下来。",
+  "en": "Turn learning into output, or it won't stay.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「明天开始」改成「先做两分钟，明天接着做」。",
+  "en": "Swap 'start tomorrow' for 'two minutes now, continue tomorrow'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "不要等条件齐备，条件会在路上齐备。",
+  "en": "Don't wait for ideal conditions—they assemble en route.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把今天的推进，记成一条可验证的结果。",
+  "en": "Log today as a verifiable result.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "能上车再补票，别在站台等到车开走。",
+  "en": "Board first, buy later—don't wait on the platform.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要改变人生」缩小成「今天做这一件」。",
+  "en": "Shrink 'change my life' to 'do this one thing'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把犹豫的时间拿去做决定，无论哪个决定。",
+  "en": "Spend hesitation time making any decision.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "你不必变得更好，才值得被好好对待。",
+  "en": "You needn't be better to be treated well.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "此刻的你，已经尽力了，这就够了。",
+  "en": "You've done your best right now. That's enough.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己普通，是高级的自由。",
+  "en": "Allowing yourself to be ordinary is a rare freedom.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不是一件待改进的产品，你是一个人。",
+  "en": "You're not a product to improve; you're a person.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "缺点不是漏洞，是纹理。",
+  "en": "Flaws aren't bugs; they're grain.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必和昨天的自己清算，只需和今天的自己和解。",
+  "en": "Don't settle accounts with yesterday—make peace with today.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你可以难过，可以慢，可以不体面。",
+  "en": "You may be sad, slow, and ungraceful.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "别人的标准，不是你的刻度。",
+  "en": "Others' standards aren't your ruler.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要被喜欢，你只需要不背叛自己。",
+  "en": "You needn't be liked; you must not betray yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "接纳自己，不是躺平，是不再和自己打仗。",
+  "en": "Self-acceptance isn't giving up—it's ending the civil war.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你对自己的刻薄，多半学自别人，可以退回去。",
+  "en": "Your harshness was learned—and can be unlearned.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "今天做得少，也是做了。",
+  "en": "Less done is still done.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己被误会，也是成熟的标志。",
+  "en": "Being okay with being misunderstood is maturity.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的价值不随你的产出波动。",
+  "en": "Your worth doesn't move with your output.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "休息不需要理由，你不是机器。",
+  "en": "Rest needs no justification; you're not a machine.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把自己当成朋友，而不是项目。",
+  "en": "Treat yourself as a friend, not a project.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不完美地存在，也值得被爱。",
+  "en": "You're worthy of love, imperfect and all.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你有权拒绝，不需要提供一场审判。",
+  "en": "You may say no without a trial.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必事事得体，你的人生不是展厅。",
+  "en": "Your life isn't a showroom; not everything must look right.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我很失败」改成「我经历了很多次失败」。",
+  "en": "Say 'I've failed many times', not 'I'm a failure'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你已经是你了，这是最好的起点。",
+  "en": "You are who you are—the best possible starting point.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "对自己说话的语气，请和对朋友一样。",
+  "en": "Speak to yourself as you would to a friend.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必替所有人兜底，你没有那个义务。",
+  "en": "You're not obligated to catch everyone.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你配得上你想要的，即使你现在还没得到。",
+  "en": "You deserve what you want, even before you have it.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "承认累了，是继续走下去的前提。",
+  "en": "Admitting fatigue is the premise of going on.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的感受不需要被证明，它已经在那里。",
+  "en": "Your feelings need no proof—they're already here.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许别人不喜欢你，那不减损你分毫。",
+  "en": "Let others dislike you; it subtracts nothing.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "自责是一种幻觉，它假装能改变过去。",
+  "en": "Self-blame is an illusion that pretends to undo the past.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我应该」换成「我愿意」，关系会松绑。",
+  "en": "Swap 'should' for 'willing'—and watch bonds loosen.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不欠这个世界一个完美人设。",
+  "en": "You owe the world no perfect persona.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "慢慢变好，也是一种体面。",
+  "en": "Getting better slowly is also dignity.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己有低谷，正如允许自己有高峰。",
+  "en": "Allow the lows as you allow the highs.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要立刻变好，你只需要不放弃。",
+  "en": "You needn't improve instantly—just don't give up.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "接纳自己，是改变的开始。",
+  "en": "Self-acceptance is where change begins.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必把每一次跌倒都变成教训，有时它只是跌倒。",
+  "en": "Not every fall must be a lesson; sometimes it's just a fall.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把自己的需要说出口，不叫麻烦别人。",
+  "en": "Stating your needs isn't being a burden.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你可以是普通的一天里的普通人。",
+  "en": "You may be an ordinary person on an ordinary day.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "别人的选择不定义你，你的选择才定义你。",
+  "en": "Others' choices don't define you; yours do.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不是「太敏感」，你是感受得更清楚。",
+  "en": "You're not 'too sensitive'; you feel more clearly.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "给自己一点时间，伤口的愈合从不需要加速。",
+  "en": "Give yourself time; healing refuses to hurry.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不要为了合群而缩小自己。",
+  "en": "Don't shrink yourself to fit in.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的过去解释了你的现在，但不判决你的未来。",
+  "en": "Your past explains your present, not sentences your future.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不懂，是学的开始。",
+  "en": "Allowing 'I don't know' is where learning starts.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你已经很好了，也还可以更好——两句都对。",
+  "en": "You're good enough, and can still grow—both are true.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必把温柔都给别人，留一份给自己。",
+  "en": "Keep some tenderness for yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不值得」换成「我正在学着相信自己值得」。",
+  "en": "Swap 'I'm not worthy' for 'I'm learning I am'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的存在本身就是理由，不需要额外证明。",
+  "en": "Your being is reason enough; no extra proof needed.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许计划失败，不代表你失败。",
+  "en": "A failed plan isn't a failed you.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不要把自己的价值放在别人的反应里。",
+  "en": "Don't store your worth in others' reactions.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你可以重新开始，也可以原地歇一会儿。",
+  "en": "You may restart—or simply rest in place.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够好」换成「正在长」。",
+  "en": "Swap 'not good enough' for 'still growing'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你有权改变主意，这不叫反复无常。",
+  "en": "You may change your mind; that's not fickleness.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "对自己诚实，比对别人体面更重要。",
+  "en": "Be honest with yourself before you're presentable to others.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必消灭脆弱，脆弱是人连接人的地方。",
+  "en": "Don't kill vulnerability—it's where people connect.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的节奏是对的，即使和别人不一样。",
+  "en": "Your pace is right, even if it differs.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我怎么这样」换成「我原来是这样啊」。",
+  "en": "Swap 'why am I like this' for 'ah, so this is me'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "先照顾好自己的感受，再去照顾事情。",
+  "en": "Care for your feelings, then care for the tasks.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要解释你为什么需要休息。",
+  "en": "You needn't justify needing rest.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "犯错的人不是坏人，只是正在学习的人。",
+  "en": "Those who err aren't bad—they're learning.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己被帮助，也是一种能力。",
+  "en": "Letting yourself be helped is a skill.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必做到人人都满意，那是不可能的活法。",
+  "en": "Making all happy is an impossible way to live.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把自己放回第一位，不是自私。",
+  "en": "Putting yourself first isn't selfish.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你可以带着问题生活，不必先解决它。",
+  "en": "You may live with the question unsolved.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我太差了」改成「我在这件事上还生疏」。",
+  "en": "Swap 'I'm terrible' for 'I'm new at this'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的不完美，恰恰让人愿意靠近你。",
+  "en": "Your imperfection is why people come close.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己说「我不知道」。",
+  "en": "Allow yourself to say 'I don't know'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要为了成长而厌恶现在的自己。",
+  "en": "You needn't hate who you are to grow.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "今天状态不好，不代表你这个人不好。",
+  "en": "A bad day isn't a bad you.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "给自己一个不用解释的下午。",
+  "en": "Give yourself an afternoon with no explanations.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我应该更坚强」换成「我可以求助」。",
+  "en": "Swap 'I should be stronger' for 'I can ask'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的价值，不由最糟糕的那一天决定。",
+  "en": "Your worth isn't set by your worst day.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许关系有距离，距离不等于不爱。",
+  "en": "Allow distance in relationships; it isn't lack of love.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必和痛苦较劲，先抱抱自己。",
+  "en": "Don't wrestle the pain—hug yourself first.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够努力」换成「我累了」。",
+  "en": "Swap 'I'm not trying hard enough' for 'I'm tired'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你是可以变化的，所以此刻的定义不必太绝对。",
+  "en": "You can change—so don't define yourself too firmly now.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己偶尔掉线，人生不是直播。",
+  "en": "You may go offline; life isn't a livestream.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不要拿别人的高光，比对你的日常。",
+  "en": "Don't compare others' highlights to your daily life.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要证明自己」换成「我要照顾自己」。",
+  "en": "Swap 'prove myself' for 'care for myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你已经做得比你以为的好。",
+  "en": "You're doing better than you think.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必赢得所有辩论，尤其是和自己的。",
+  "en": "You needn't win every argument—especially with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己慢热，慢热的人更耐久。",
+  "en": "Allow yourself to warm up slowly; slow heat lasts.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我真没用」改成「我这次没做好」。",
+  "en": "Swap 'useless' for 'this time I underdelivered'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的故事不一定要励志，它只要真实。",
+  "en": "Your story needn't inspire—it must be true.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不回消息，世界不会散。",
+  "en": "You may leave messages unanswered; the world won't end.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你有权拥有不高效的时刻。",
+  "en": "You're entitled to inefficient moments.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把对自己的期待，调回人能承受的范围。",
+  "en": "Reset expectations to human scale.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "做一个「差不多就行」的人，有时是智慧。",
+  "en": "'Good enough' can be wisdom.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把自己从审判席上请下来。",
+  "en": "Step down from the judge's bench—that's you on trial.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你可以不解释，不道歉，不表演。",
+  "en": "You may not explain, not apologize, not perform.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己重新开始，哪怕第一百次。",
+  "en": "Allow the restart—even the hundredth.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够好」换成「我值得被善待」。",
+  "en": "Swap 'I'm not good enough' for 'I deserve kindness'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "成长不是变成别人，是更像自己。",
+  "en": "Growth isn't becoming others—it's becoming more yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你现在的状态，已经足够开始。",
+  "en": "Who you are right now is enough to begin.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要克服」换成「我要共处」。",
+  "en": "Swap 'overcome' for 'live with'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必每一步都确定，摇摆也是前进的一部分。",
+  "en": "You needn't be certain each step; wobbling is part of moving.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "意义不是被找到的，是被做出来的。",
+  "en": "Meaning isn't found; it's made.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不必活成一个答案，可以活成一道正在解的题目。",
+  "en": "You needn't be an answer—be a question being worked.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把日子过具体，意义会从缝隙里长出来。",
+  "en": "Live concretely; meaning grows through the cracks.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "生命的意义在于体验，而非抵达。",
+  "en": "Life's meaning is in experiencing, not arriving.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "当下的一餐一饭，也是活着的重要部分。",
+  "en": "A meal, a breath—these are part of living too.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不需要伟大，你只需要真实地活过。",
+  "en": "You needn't be great—just genuinely alive.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把每一天当成一件作品来过，哪怕只是草稿。",
+  "en": "Treat each day as a work—a draft will do.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义常常藏在重复的小事里。",
+  "en": "Meaning often hides in repeated small things.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你是为了经历而来，不是为了满分而来。",
+  "en": "You came to experience, not to score full marks.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "别等「以后」，以后是由一个个今天组成的。",
+  "en": "Don't wait for 'later'; it's made of todays.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "人生的意义可以很小：一杯热茶，一个回信。",
+  "en": "Meaning can be small: hot tea, a reply.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放回当下，意义不在别处。",
+  "en": "Bring attention back to now; meaning is not elsewhere.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你走过的弯路，构成了你独特的视角。",
+  "en": "Your detours made your viewpoint.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "有些人出现是为了让你明白：你其实可以不那样活。",
+  "en": "Some people teach you that you can live differently.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义是可以更换的，人生不必只押一个答案。",
+  "en": "Meaning can change; don't bet life on one answer.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「为什么是我」换成「那我要怎么用」。",
+  "en": "Swap 'why me' for 'how shall I use this'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "认真吃一顿饭，也是一种对生命的尊重。",
+  "en": "Eating a meal with care is respect for life.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不需要解释你的活法，只需要承担它。",
+  "en": "You needn't justify your life, only carry it.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "能爱人、能被爱，已是很大的意义。",
+  "en": "To love and be loved is meaning enough.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力给真实的人，而不是想象中的评价。",
+  "en": "Give attention to real people, not imagined judgment.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "苦难不必被美化，但它确实让人更清楚自己在乎什么。",
+  "en": "Suffering needn't be glorified—yet it clarifies what you value.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生应该怎样」换成「我此刻感受到什么」。",
+  "en": "Swap 'how life should be' for 'what I feel now'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你正在经历的，将来会成为你能给别人的东西。",
+  "en": "What you live through becomes what you can give.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把时间花在让你有现场感的事情上。",
+  "en": "Spend time on things that feel like really living.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "不必抵达山顶，路上的风景已足够一生。",
+  "en": "You needn't reach the summit—the road is a lifetime.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义来自投入：你在哪里投入，哪里就长出意义。",
+  "en": "Meaning follows attention: where you invest, it grows.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「等有空再生活」改成「此刻就是生活」。",
+  "en": "Swap 'I'll live when free' for 'this is life'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不需要被记住，你需要不留遗憾地活过。",
+  "en": "You needn't be remembered—just live without regret.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "一个具体的下午，好过一个抽象的远方。",
+  "en": "One concrete afternoon beats an abstract future.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生没意义」换成「我还没找到值得投入的事」。",
+  "en": "Swap 'life's meaningless' for 'I've not found what to give myself to'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "能在小事上感到满足的人，很难被生活打败。",
+  "en": "Those content with small things are hard to defeat.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力还给身体：走路、呼吸、阳光。",
+  "en": "Return attention to the body: walking, breathing, sunlight.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义不是一句结论，是一种持续的在场。",
+  "en": "Meaning isn't a conclusion; it's continued presence.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我要找到热爱」改成「我要多试几种生活」。",
+  "en": "Swap 'find my passion' for 'try more ways of living'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不需要活成榜样，活成自己就够了。",
+  "en": "Be yourself, not a role model.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把生活里的「应该」划掉，看看剩下什么。",
+  "en": "Cross out the 'shoulds'—see what remains.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "认真对待一个黄昏，也是一种认真。",
+  "en": "Taking one evening seriously is a form of seriousness.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你在意的东西，就是你生命的形状。",
+  "en": "What you care about is the shape of your life.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我在浪费时间」换成「我在恢复自己」。",
+  "en": "Swap 'wasting time' for 'recovering myself'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义可以很小，但不能是假的。",
+  "en": "Meaning may be small, but not fake.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把每一次经历，都当成一次「为自己而活」的练习。",
+  "en": "Treat each experience as practice in living for yourself.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "生命不是通往某个终点的通道，而是目的本身。",
+  "en": "Life isn't a corridor to somewhere—it is the point.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「等一切安顿」改成「在不安顿里开始」。",
+  "en": "Swap 'wait till settled' for 'begin while unsettled'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "一个愿意照顾自己的人，已经在做很了不起的事。",
+  "en": "One who cares for themselves is already doing something great.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放在「我还想经历什么」，而不是「我还差什么」。",
+  "en": "Focus on what you still want to live, not what you lack.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "不必活得很响亮，安静也是一种完成。",
+  "en": "You needn't live loudly; quiet is also completion.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「人生太短」改成「人生够用」。",
+  "en": "Swap 'life is too short' for 'life is enough'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你需要的生活，可能比你想的更简单。",
+  "en": "The life you need is simpler than you think.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把每个普通日子，当成不可复制的那一天。",
+  "en": "Each ordinary day is unrepeatable.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义不在远方，就在你手中的这一件事。",
+  "en": "Meaning isn't far off—it's this task in your hand.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我不确定」当成活着的常态，而不是缺陷。",
+  "en": "Treat uncertainty as the norm of living, not a flaw.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "此刻的困顿，是未来故事的铺垫。",
+  "en": "Today's confusion is tomorrow's foreshadowing.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "每一步微小的克制，也会是意志转强的契机。",
+  "en": "Each small restraint strengthens the will.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我还没找到意义」换成「我正在创造意义」。",
+  "en": "Swap 'haven't found meaning' for 'I'm creating it'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你可以同时迷茫和前行，这两件事并不冲突。",
+  "en": "You can be lost and moving—that's not a conflict.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把生活过成一首慢歌，它也有它的高潮。",
+  "en": "Live life as a slow song—it has its crescendo.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放在「今天的我比昨天多做了什么」。",
+  "en": "Look at what today-you did beyond yesterday-you.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不必成为有用的人，你只需要成为活着的人。",
+  "en": "You needn't be useful—just alive.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都没有意义」当成一句情绪，而不是结论。",
+  "en": "Treat 'nothing matters' as a feeling, not a verdict.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "每一次真诚的投入，都会在某处留下痕迹。",
+  "en": "Every sincere investment leaves a trace somewhere.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我要活出意义」换成「我要活出现场感」。",
+  "en": "Swap 'live meaningfully' for 'live presently'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你正在书写的一部作品，名字叫「如此过一生」。",
+  "en": "You're writing a work titled 'A Life Lived This Way'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力交给具体的人，意义会在关系里出现。",
+  "en": "Give attention to real people; meaning appears in relation.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "不必急着定义自己，定义会追上你。",
+  "en": "Don't rush to define yourself; definition will catch up.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「人生的意义是什么」改成「今天我想做什么」。",
+  "en": "Swap 'what's the meaning of life' for 'what do I want today'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "能把平凡的每一天过完，是一种了不起。",
+  "en": "Getting through ordinary days is remarkable.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的故事不值一提」换成「这是我的唯一版本」。",
+  "en": "Swap 'my story's nothing' for 'this is my only version'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义会在你专注于某件事的时候，悄悄出现。",
+  "en": "Meaning appears quietly when you focus on something.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「等以后再好好过」改成「今天先好好过一顿饭」。",
+  "en": "Swap 'live well later' for 'eat one meal well today'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不需要答案，你需要的是继续走的理由。",
+  "en": "You don't need answers—a reason to keep going.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把每一次「重新开始」，都看作一次加时赛。",
+  "en": "Treat every restart as overtime granted.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "认真活着的人，不需要向任何人交代意义。",
+  "en": "Those who live earnestly owe no one an account of meaning.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生一塌糊涂」换成「我正在重新搭建」。",
+  "en": "Swap 'my life's a mess' for 'I'm rebuilding'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义可以是一碗热汤，也可以是一个完成的项目。",
+  "en": "Meaning can be hot soup or a finished project.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放回你还能做什么，而不是已经失去什么。",
+  "en": "Attend to what you can still do, not what you lost.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我为什么要这样活」换成「我想怎样活」。",
+  "en": "Swap 'why must I live so' for 'how do I wish to live'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你这一生不需要证明给谁看，包括你自己。",
+  "en": "You needn't prove your life to anyone, even yourself.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把今天过好，就是对未来的最大诚意。",
+  "en": "Living today well is the sincerest offering to the future.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「等我想清楚」改成「边走边想」。",
+  "en": "Swap 'wait till I'm clear' for 'think while walking'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "能欣赏普通的人，已经拥有很多。",
+  "en": "Those who can appreciate the ordinary already have much.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生很失败」换成「我有很多次重来的机会」。",
+  "en": "Swap 'my life failed' for 'I've many chances to redo'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义不是一个终点，是你走路时的姿态。",
+  "en": "Meaning isn't a destination—it's how you walk.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「这有什么意义」换成「这让我感受到了什么」。",
+  "en": "Swap 'what's the point' for 'what did this make me feel'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你活着这件事本身，就已经改变了世界一点点。",
+  "en": "Your living has already changed the world a little.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把每一天当成一次邀请，而不是一场考试。",
+  "en": "Treat each day as an invitation, not an exam.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我想要轰轰烈烈」换成「我想要真实不虚」。",
+  "en": "Swap 'I want it epic' for 'I want it real'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "能在琐碎里感到踏实的人，很少需要远方的答案。",
+  "en": "Those grounded in trivia rarely need distant answers.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生卡住了」换成「我正在换挡」。",
+  "en": "Swap 'I'm stuck' for 'I'm shifting gears'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义是动词：你去做，它才存在。",
+  "en": "Meaning is a verb: it exists as you do.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我这一生就这样了」换成「这一章就这样了」。",
+  "en": "Swap 'my life is like this' for 'this chapter is'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你只需要一段值得一活的时间，不需要一整生都精彩。",
+  "en": "You need one stretch worth living, not a whole brilliant life.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把注意力还给当下这一件事，意义会在其中浮现。",
+  "en": "Give this one thing your attention; meaning surfaces within.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我配不上这样的生活」换成「我正在学着过上它」。",
+  "en": "Swap 'I don't deserve this life' for 'I'm learning to live it'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "认真活过的一天，不会被辜负。",
+  "en": "A day lived earnestly is never wasted.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把大目标拆成小步骤，今天只走一步。",
+  "en": "Break big goals into small steps; take one today.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "复杂的事，先做最确定的那部分。",
+  "en": "For complex tasks, do the most certain part first.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "一次只解决一个问题，其余的先记下来。",
+  "en": "Solve one problem at a time; park the rest.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「待办清单」按「下一步动作」重写一遍。",
+  "en": "Rewrite your to-do list as next actions.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先做能带来信息的事，再做需要信息的事。",
+  "en": "Do what yields information before what needs it.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务写清楚到「不需要动脑就能开始」。",
+  "en": "Write tasks till they start without thinking.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "不要同时开三战线，战线一多就全停摆。",
+  "en": "Don't open three fronts; too many and all stall.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大项目拆成三块：能开始的、能交付的、剩下的。",
+  "en": "Split it: startable, deliverable, the rest.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「做这个项目」改成「先做出第一部分」。",
+  "en": "Swap 'do the project' for 'make part one'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "遇到卡点先定位，不要整体返工。",
+  "en": "Locate the block; don't redo everything.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把问题拆到「能在纸上画出来」的颗粒度。",
+  "en": "Break it until you can draw it.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先做依赖最少的部分，把不确定性往后放。",
+  "en": "Do the least dependent parts first; defer uncertainty.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把清单砍到三件，其余进「以后也许」文件夹。",
+  "en": "Cut the list to three; park the rest in 'maybe later'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "复杂不是靠整理解决的，是靠拆解决定的。",
+  "en": "Complexity yields to splitting, not tidying.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要搞清楚全局」改成「我先弄清这一段」。",
+  "en": "Swap 'grasp the whole' for 'grasp this part'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务按「能不能今天交付」分成两堆。",
+  "en": "Sort tasks by 'deliverable today'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "每一步都写下「做完的标志」，才不会空转。",
+  "en": "Define each step's done-condition to avoid spinning.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先解决会阻塞别人的那件事。",
+  "en": "First solve what blocks others.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要学完这个领域」改成「我要解决这一个具体问题」。",
+  "en": "Swap 'master the field' for 'solve this one problem'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大的未知，变成三个可以查证的小问题。",
+  "en": "Turn the big unknown into three checkable questions.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "能用清单解决的事，不要靠记忆。",
+  "en": "If a checklist can solve it, don't trust memory.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务排成队列，一次只处理队首。",
+  "en": "Queue the tasks; handle only the head.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「太复杂了」改成「我还缺哪一块」。",
+  "en": "Swap 'too complex' for 'which piece is missing'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "重要的不是做得多，是顺序对。",
+  "en": "Not more done—right order.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每天的第一小时，留给最难拆的那个问题。",
+  "en": "Give the first hour to the hardest-to-split problem.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务描述里的形容词删掉，动词留下。",
+  "en": "Drop adjectives from task descriptions; keep verbs.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「差不多做完了」变成「还差哪三件事」。",
+  "en": "Turn 'almost done' into 'three things left'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先画流程，再谈分工与工具。",
+  "en": "Draw the flow before roles and tools.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大问题写成「已知/未知/下一步」三行。",
+  "en": "Write big problems as known / unknown / next.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大任务拆成「能外包」和「只能自己做」。",
+  "en": "Split tasks into delegable and mine-only.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做强一点」换成「我要做对一件事」。",
+  "en": "Swap 'be stronger' for 'do one thing right'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "一次只改一个变量，才知道发生了什么。",
+  "en": "Change one variable at a time to learn anything.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把清单上超过两周没动的事，删掉或拆小。",
+  "en": "Anything untouched two weeks: delete or shrink.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要把生活理顺」换成「我先定明天的三件事」。",
+  "en": "Swap 'sort out my life' for 'set tomorrow's three'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "凡是说不出「下一步动作」的计划，都是空话。",
+  "en": "A plan without a next action is talk.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把问题按「可逆/不可逆」分开，再决定投入。",
+  "en": "Split issues by reversible vs irreversible.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这件事太大」翻译成「这件事有几步」。",
+  "en": "Translate 'too big' into 'how many steps'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每天的任务量，设成你能完成的下限。",
+  "en": "Size each day's load to your floor, not your ceiling.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先把流程跑一遍，再谈优化哪一段。",
+  "en": "Run it once, then optimize a segment.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要想清楚」改成「我列出五个选项」。",
+  "en": "Swap 'think it through' for 'list five options'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放在「这一步的输入是什么」。",
+  "en": "Ask: what's the input to this step?",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大项目拆成能在周五展示的小块。",
+  "en": "Split into pieces showable by Friday.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「待办」改成「下一步」，焦虑会下降。",
+  "en": "Rename 'to-dos' to 'next actions'; anxiety drops.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把问题写下来十分钟，比在脑子里转一天有用。",
+  "en": "Ten minutes on paper beats a day in your head.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先做「最小可验证版本」，再谈完整方案。",
+  "en": "Build the smallest testable version first.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要改变现状」换成「我要动这一个零件」。",
+  "en": "Swap 'change everything' for 'move this one part'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "复杂任务的第一要务是：定义完成。",
+  "en": "First task of complexity: define done.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务按「十分钟 / 一小时 / 一天」分箱。",
+  "en": "Bin tasks by 10 min / 1 hr / 1 day.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道怎么办」改成「我先做一次排查」。",
+  "en": "Swap 'I don't know' for 'I'll do a first pass'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每一天的复盘，压缩成一行：「今天推进了什么」。",
+  "en": "Compress the review to one line: what moved today.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「整体不行」定位到「哪一步不行」。",
+  "en": "Replace 'it all fails' with 'which step fails'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先解决「必须现在决定」的，其余进待定。",
+  "en": "Handle must-decide-now; park the rest.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大目标倒推：从交付日往回排节点。",
+  "en": "Back-plan from the delivery date.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做很多事」换成「我要做完这一件」。",
+  "en": "Swap 'so much to do' for 'finish this one'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把不确定的部分推到流程末尾。",
+  "en": "Push uncertainty to the end of the flow.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我记不住」解决成「我写下来」。",
+  "en": "Fix 'I can't remember' with 'I write it down'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务拆到「失败也不疼」的尺寸再开始。",
+  "en": "Split until failure is cheap—then start.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事很乱」改成「这事缺一张清单」。",
+  "en": "Swap 'this is chaos' for 'this lacks a checklist'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "先给出版本一，再谈版本二的改进点。",
+  "en": "Ship v1, then list v2 improvements.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要提高效率」换成「我要删掉一个环节」。",
+  "en": "Swap 'be more efficient' for 'remove one step'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把问题按「能控制 / 不能控制」分成两列。",
+  "en": "Split into controllable vs not.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「明天再说」的事，写清明天几点做。",
+  "en": "For 'tomorrow', write the exact hour.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大任务的第一步，写成不超过十个字。",
+  "en": "Write step one in under ten characters.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要理清楚」换成「我画一张图」。",
+  "en": "Swap 'sort it out' for 'draw a map'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每一个「特殊情况」都变成一条规则。",
+  "en": "Turn each exception into a rule.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把复杂拆成顺序：先做什么，再做什么。",
+  "en": "Complexity into sequence: this, then that.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我做不完」换成「我先做完最要紧的那三件」。",
+  "en": "Swap 'can't finish' for 'finish the vital three'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「先做简单的」改成「先做会卡住的」。",
+  "en": "Swap 'easy first' for 'blocking first'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每天的开始，固定成一个动作。",
+  "en": "Fix one action as your daily start.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要规划好」换成「我先试一周再看」。",
+  "en": "Swap 'plan it perfectly' for 'trial a week, then review'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把任务清单上的动词统一：写、打、发、问。",
+  "en": "Unify verbs: write, call, send, ask.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事我搞不定」改成「这事我还没拆」。",
+  "en": "Swap 'can't handle' for 'haven't split it'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大项目按「周」切，不按「心情」切。",
+  "en": "Slice projects by week, not by mood.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「完美方案」降级为「可跑方案」。",
+  "en": "Downgrade 'perfect plan' to 'runnable plan'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每次卡住，都记录成一张「下次怎么办」。",
+  "en": "Log each block as a 'next time' note.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要多任务并行」换成「我要串行推进」。",
+  "en": "Swap parallel multi-tasking for serial progress.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把问题写成一个疑问句，答案就出现了半个。",
+  "en": "Phrase it as a question—half the answer appears.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事牵扯太多」改成「我先画出牵扯图」。",
+  "en": "Swap 'too entangled' for 'draw the tangle'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要坚持」换成「我要设一个触发器」。",
+  "en": "Swap 'persist' for 'set a trigger'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把清单上最久了的那件事，今天做五分钟。",
+  "en": "Do five minutes on the oldest list item.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我想不明白」改成「我列出三个假设」。",
+  "en": "Swap 'can't figure out' for 'list three hypotheses'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把复杂的事，先做出一个能跑的骨架。",
+  "en": "Make a runnable skeleton first.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我需要整块时间」换成「我有二十分钟」。",
+  "en": "Swap 'need a big block' for 'I have twenty minutes'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事没头绪」改成「我从结果倒推」。",
+  "en": "Swap 'no clue' for 'work backwards from the result'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每天最重要的事写在便签，别写在脑子里。",
+  "en": "Write the key task on a note, not in your head.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要学很多」换成「我用一次输出检验」。",
+  "en": "Swap 'learn a lot' for 'test via one output'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「准备不充分」量化成「还缺哪两份材料」。",
+  "en": "Quantify 'underprepared' as 'two materials missing'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事很急」改成「这事今天几点前要交」。",
+  "en": "Swap 'urgent' for 'due by what hour'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大目标写成一条时间线，而不是一个愿望。",
+  "en": "Write goals as a timeline, not a wish.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要自己做所有事」换成「只有这件事必须我做」。",
+  "en": "Swap 'I must do all' for 'only this must be mine'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「不确定」标出来，它就不会到处蔓延。",
+  "en": "Mark the unknowns—so they stop spreading.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要想清楚再做」换成「我先做再想清楚」。",
+  "en": "Swap 'understand then act' for 'act then understand'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把复杂流程里的等待时间，用来做下一件事。",
+  "en": "Use waiting time in a flow for the next task.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事太烦」改成「这事需要几步」。",
+  "en": "Swap 'annoying' for 'how many steps'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把每天结束时的三分钟，用来写明天的第一行。",
+  "en": "Spend the last three minutes writing tomorrow's first line.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要改变一切」换成「我要修好这一处」。",
+  "en": "Swap 'change everything' for 'fix this spot'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「问题太多」改成「先解决最贵的那个」。",
+  "en": "Swap 'too many problems' for 'solve the costliest'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要有条理」换成「我把东西放进固定位置」。",
+  "en": "Swap 'be organized' for 'fixed places for things'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事拖太久了」变成「今天给一个版本」。",
+  "en": "Swap 'too long' for 'a version today'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把大任务拆到「能在通勤路上想完」。",
+  "en": "Split tasks till thinkable on the commute.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把注意力从「结果会怎样」挪到「我现在能做什么」。",
+  "en": "Move focus from outcomes to what I can do now.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你担心的多是对未来的预测，而预测不等于事实。",
+  "en": "Worries are predictions, not facts.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把焦虑写进备忘录，合上屏幕，去做下一件事。",
+  "en": "Write it in a note, close the screen, do the next thing.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "给不安找一个具体动作，它就不会变成一团雾。",
+  "en": "Give unease an action, or it becomes fog.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你比自己想象的更有韧性，虽然你总怀疑这一点。",
+  "en": "You're tougher than you imagine, though you doubt it.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不必把每一天都活成证明题。",
+  "en": "You needn't turn each day into a proof.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "「还不确定」不等于「不会好」。",
+  "en": "'Uncertain' isn't 'won't work out'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把恐惧切成小块，一次只尝一小口。",
+  "en": "Slice fear thin; take one small bite.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "晚上的念头不作数，明早再判。",
+  "en": "Night thoughts don't count—judge them tomorrow.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你能听见自己的焦虑，说明你还在清醒地活着。",
+  "en": "Hearing your anxiety means you're still lucidly alive.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我要控制一切」换成「我要接住眼前这一件」。",
+  "en": "Swap 'control all' for 'catch this one thing'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把担心的事设一个「到期日」，到期没发生就划掉。",
+  "en": "Give worries a due date; cross them off if nothing happens.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "让身体先动起来，心会慢慢跟上。",
+  "en": "Move the body first; the mind follows.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一别人怎么看」换成「我怎么看自己」。",
+  "en": "Swap 'what will they think' for 'what do I think'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不需要时时紧绷，松一点不会出事。",
+  "en": "You needn't stay tense—relaxing won't break anything.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把焦虑当天气预报：听一听，带把伞。",
+  "en": "Treat anxiety like a forecast: note it, carry an umbrella.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我必须立刻解决」换成「我可以先放着」。",
+  "en": "Swap 'must solve now' for 'can let it sit'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "不安的时候，去洗个手、喝杯水、走一段路。",
+  "en": "Uneasy? Wash hands, drink water, take a walk.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把注意力收回到「这个小时内的一件事」。",
+  "en": "Return to one thing within this hour.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "反复想不出答案时，答案通常不在「想」里。",
+  "en": "If thinking won't yield it, the answer isn't in thinking.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我撑不住了」改成「我需要歇一会儿」。",
+  "en": "Swap 'I can't take it' for 'I need a break'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "很多恐惧在说出口的瞬间就变小了。",
+  "en": "Many fears shrink the moment they're spoken.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我是不是有问题」换成「我只是有点累」。",
+  "en": "Swap 'is something wrong with me' for 'I'm a bit tired'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你的生活不需要全程紧盯，它会自己运转一部分。",
+  "en": "Life runs partly on its own—you needn't watch every second.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「等我想通」换成「我先动着，慢慢会通」。",
+  "en": "Swap 'wait to figure out' for 'move, and it clears'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我要准备」换成「我先出手，边做边补」。",
+  "en": "Swap 'prepare' for 'act, then fill the gaps'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "动手的那一刻，焦虑就开始减半。",
+  "en": "The moment you act, anxiety halves.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道怎么做」换成「我先做出一个版本」。",
+  "en": "Swap 'I don't know how' for 'I'll make a version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别管顺序对不对，先把东西做出来。",
+  "en": "Don't fuss over order—produce something.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等状态好」换成「状态是做出来的」。",
+  "en": "Swap 'wait for mood' for 'mood is produced'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "每天的第一件事，应该是最不想做的那件。",
+  "en": "Do the least wanted thing first.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「这太难了」翻译成「这需要几步」。",
+  "en": "Translate 'too hard' into 'how many steps'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "完成一次交付，胜过十次推演。",
+  "en": "One delivery beats ten extrapolations.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做全面」换成「我先做核心」。",
+  "en": "Swap 'be comprehensive' for 'build the core'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "先做出能用的，再做出好看的。",
+  "en": "Make it usable before beautiful.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「明天再说」的时间，减去一半。",
+  "en": "Cut 'tomorrow' by half.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把想法写成一个可执行的句子，它才会发生。",
+  "en": "Write the idea as one executable sentence.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "不要等完美方案，先做一次真实尝试。",
+  "en": "Don't wait for the perfect plan—try for real.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我很忙」换成「我在做什么」。",
+  "en": "Swap 'I'm busy' for 'what am I doing'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我先研究一下」设一个截止时间。",
+  "en": "Set a deadline on 'let me research'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我做不到」改成「我先做最简版」。",
+  "en": "Swap 'can't' for 'I'll do the simplest version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "真正的进度条，是靠一次次提交推动的。",
+  "en": "The progress bar moves by repeated shipping.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要走一步看一步」改成「我先看下一步」。",
+  "en": "Swap 'take it as it comes' for 'look at the next step'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我需要动力」换成「我需要一个更小的开始」。",
+  "en": "Swap 'need motivation' for 'need a smaller start'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做出成绩」换成「我今天要交付什么」。",
+  "en": "Swap 'achieve' for 'what will I ship today'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我先想清楚」压到十五分钟以内。",
+  "en": "Cap 'thinking it through' at fifteen minutes.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「这一切太难」改成「我先做十分钟」。",
+  "en": "Swap 'this is too hard' for 'ten minutes'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等资源到位」换成「先用现有资源做」。",
+  "en": "Swap 'wait for resources' for 'use what's here'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要学习」换成「我要产出一次」。",
+  "en": "Swap 'study' for 'produce once'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等我准备好」换成「先迈半步试试」。",
+  "en": "Swap 'until I'm ready' for 'half a step'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "你不必讨好所有人，也不是所有关系都值得维护。",
+  "en": "You needn't please everyone, nor keep every bond.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够好」换成「我还在路上」。",
+  "en": "Swap 'not good enough' for 'still on the way'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必每次都表现得游刃有余，生疏也是人的样子。",
+  "en": "You needn't always be smooth; awkwardness is human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我应该更自律」换成「我需要更友善」。",
+  "en": "Swap 'more disciplined' for 'kinder to myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你能承认自己需要帮助，这已经很难得。",
+  "en": "Admitting you need help is rare and good.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我很差劲」换成「我今天状态不好」。",
+  "en": "Swap 'I'm terrible' for 'I'm off today'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "不必把过去的自己判得太重，他也只是尽力了。",
+  "en": "Don't sentence your past self—they tried too.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要变得更优秀」换成「我要活得更自在」。",
+  "en": "Swap 'be better' for 'be more at ease'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你的价值不因一次失败而打折。",
+  "en": "One failure doesn't discount your worth.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够努力」改成「我也在尽力，只是慢」。",
+  "en": "Swap 'not working hard' for 'trying, just slow'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要被认可」换成「我要先认可自己」。",
+  "en": "Swap 'be recognized' for 'recognize myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要事事得体，你只需要大致诚恳。",
+  "en": "You needn't be perfectly graceful—just mostly sincere.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我失败了」换成「我这次失败了」。",
+  "en": "Swap 'I failed' for 'I failed this time'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不能示弱」换成「我愿意真实」。",
+  "en": "Swap 'can't be weak' for 'choose to be real'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要为了合群而让自己变小。",
+  "en": "Don't shrink yourself to belong.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够好」改成「我在自己的节奏里」。",
+  "en": "Swap 'not good enough' for 'I'm in my own rhythm'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不该这样」换成「我这样也可以」。",
+  "en": "Swap 'I shouldn't' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不那么坚强，也是一种勇敢。",
+  "en": "Allowing yourself not to be strong is its own courage.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要赢过别人」换成「我要放过自己」。",
+  "en": "Swap 'beat others' for 'spare myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我配不上」换成「我正在路上」。",
+  "en": "Swap 'I'm unworthy' for 'I'm on the way'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我太笨了」改成「这件事我还没学会」。",
+  "en": "Swap 'I'm stupid' for 'haven't learned this yet'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要完美」换成「我要真实」。",
+  "en": "Swap 'perfect' for 'real'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不需要解释为什么休息。",
+  "en": "You need never explain why you rest.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我要让别人满意」换成「我要不辜负自己」。",
+  "en": "Swap 'please them' for 'not betray myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我不够好」改成「我值得慢慢来」。",
+  "en": "Swap 'not good enough' for 'I deserve time'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把注意力放回你真正想成为的人，而不是别人期待的样子。",
+  "en": "Attend to who you want to be, not who's expected.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "意义不是一次顿悟，是长期的投入。",
+  "en": "Meaning isn't one epiphany—it's long attention.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把今天当作一份礼物，而不是一道考题。",
+  "en": "Treat today as a gift, not an exam.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你不必急着定义自己，人会慢慢长成答案。",
+  "en": "Don't rush to define yourself—you'll grow into it.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我要找到意义」换成「我要认真做眼前的事」。",
+  "en": "Swap 'find meaning' for 'do this well'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生一塌糊涂」换成「我正在重写」。",
+  "en": "Swap 'my life's a mess' for 'I'm rewriting it'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "认真的日常，就是意义最普通也最牢靠的样子。",
+  "en": "Ordinary earnest days are meaning's steadiest form.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都太迟了」换成「现在开始也不晚」。",
+  "en": "Swap 'too late' for 'starting now is fine'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我想要轰轰烈烈」换成「我想要真实」。",
+  "en": "Swap 'epic' for 'real'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「人生没意义」当成一句疲惫的话，而不是真理。",
+  "en": "Treat 'life's meaningless' as fatigue, not truth.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我在浪费时间」换成「我在恢复精力」。",
+  "en": "Swap 'wasting time' for 'recovering energy'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "你能感受到痛苦，说明你对生活仍然认真。",
+  "en": "Feeling pain means you still take life seriously.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我想不明白」换成「我慢慢来」。",
+  "en": "Swap 'can't figure out' for 'take my time'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我要证明自己」换成「我要成全自己」。",
+  "en": "Swap 'prove myself' for 'fulfill myself'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「人生太短」改成「人生够用，好好用」。",
+  "en": "Swap 'life is short' for 'life is enough—use it well'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我还不够好」换成「我正在成为」。",
+  "en": "Swap 'not good enough' for 'becoming'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道为什么活着」换成「我今天想做什么」。",
+  "en": "Swap 'why live' for 'what do I want today'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我讨厌现在的生活」换成「我要改一个细节」。",
+  "en": "Swap 'I hate my life' for 'I'll change one detail'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我想找热爱」换成「我想多试几次」。",
+  "en": "Swap 'find passion' for 'try more times'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「意义很远」换成「意义就在这顿饭里」。",
+  "en": "Swap 'meaning is far' for 'it's in this meal'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「等一切安顿」换成「在不安顿里开始」。",
+  "en": "Swap 'wait till settled' for 'begin unsettled'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我的人生很失败」换成「我有很多故事」。",
+  "en": "Swap 'my life failed' for 'I have many stories'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我想要远方」换成「我想把今天过完」。",
+  "en": "Swap 'I want afar' for 'I want today done well'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都没有意义」换成「我还没投入进去」。",
+  "en": "Swap 'nothing matters' for 'I've not engaged yet'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「我找不到方向」换成「我先走一小段」。",
+  "en": "Swap 'no direction' for 'walk a short stretch'.",
+  "cat": "生命意义",
+  "tags": []
+ },
+ {
+  "cn": "把「问题太多」改成「问题有先后」。",
+  "en": "Swap 'too many problems' for 'they have an order'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要整理全局」换成「我先理清这一块」。",
+  "en": "Swap 'organize everything' for 'clarify this block'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我什么都没做完」换成「我推进了这三步」。",
+  "en": "Swap 'nothing done' for 'three steps moved'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把复杂的事画成一张流程图，它就不吓人了。",
+  "en": "Draw it as a flow chart; it stops scaring you.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要提高效率」换成「我要减少任务」。",
+  "en": "Swap 'be efficient' for 'have fewer tasks'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我一团乱」换成「我先分两类」。",
+  "en": "Swap 'I'm a mess' for 'sort into two piles'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事太复杂」改成「这事有几个环节」。",
+  "en": "Swap 'too complex' for 'how many stages'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要一次做完」换成「我先做一版」。",
+  "en": "Swap 'do it all at once' for 'make v1'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要记住」换成「我要写下来」。",
+  "en": "Swap 'remember' for 'write it down'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我该从哪开始」换成「哪一步最急」。",
+  "en": "Swap 'where to start' for 'what's most urgent'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「信息太多」换成「我先定标准」。",
+  "en": "Swap 'too much info' for 'set criteria first'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做决定」换成「我先列代价」。",
+  "en": "Swap 'make a decision' for 'list the costs'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我太忙了」改成「我的清单太长了」。",
+  "en": "Swap 'too busy' for 'my list is too long'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要学这个」换成「我要解决这个」。",
+  "en": "Swap 'learn this' for 'solve this'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事我搞不定」换成「我先拆出第一刀」。",
+  "en": "Swap 'can't handle' for 'make the first cut'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要想清楚」换成「我写三行」。",
+  "en": "Swap 'think clearly' for 'write three lines'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「千头万绪」改成「先抓一头」。",
+  "en": "Swap 'endless threads' for 'grab one thread'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要安排好」换成「我先定今晚」。",
+  "en": "Swap 'plan everything' for 'plan tonight'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我做不完」换成「我按节点交付」。",
+  "en": "Swap 'can't finish' for 'deliver by milestones'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要全部重做」换成「我先修最坏的那块」。",
+  "en": "Swap 'redo all' for 'fix the worst part'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我脑子很乱」换成「我需要一张纸」。",
+  "en": "Swap 'my head's messy' for 'I need paper'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事先放着」换成「我先定下次处理的时间」。",
+  "en": "Swap 'set it aside' for 'schedule its revisit'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做很多」换成「我今天只做一件」。",
+  "en": "Swap 'so much to do' for 'one thing today'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我要一步到位」换成「我要先落地」。",
+  "en": "Swap 'one-shot it' for 'land it first'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「这事牵一发动全身」换成「我先画牵动图」。",
+  "en": "Swap 'everything's connected' for 'map the connections'.",
+  "cat": "拆解繁杂",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是想太多」留到明天早上再想。",
+  "en": "Leave '我总是想太多' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我害怕面对明天」，先睡一觉。",
+  "en": "Don't solve '我害怕面对明天' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我必须马上搞定，这不丢人。",
+  "en": "It's okay to 我必须马上搞定 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我必须马上搞定，你只是今天有点累。",
+  "en": "You aren't 我必须马上搞定; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我撑不住了」，先睡一觉。",
+  "en": "Don't solve '我撑不住了' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我总是想太多，这不丢人。",
+  "en": "It's okay to 我总是想太多 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我什么事都做不好，这不丢人。",
+  "en": "It's okay to 我什么事都做不好 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我撑不住了，这不丢人。",
+  "en": "It's okay to 我撑不住了 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我再也无法安心」换成「先做眼前这一步」。",
+  "en": "Swap '我再也无法安心' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我害怕面对明天」换成「先做眼前这一步」。",
+  "en": "Swap '我害怕面对明天' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我承受不起这个结果」，先睡一觉。",
+  "en": "Don't solve '我承受不起这个结果' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我没法停下来」写下来，它就没那么大了。",
+  "en": "Write down '我没法停下来'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我没法停下来，这不丢人。",
+  "en": "It's okay to 我没法停下来 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我总是想太多，你只是今天有点累。",
+  "en": "You aren't 我总是想太多; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「为什么偏偏是我」写下来，它就没那么大了。",
+  "en": "Write down '为什么偏偏是我'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是想太多」换成「先做眼前这一步」。",
+  "en": "Swap '我总是想太多' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一搞砸了怎么办」换成「先做眼前这一步」。",
+  "en": "Swap '万一搞砸了怎么办' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我必须马上搞定」换成「先做眼前这一步」。",
+  "en": "Swap '我必须马上搞定' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我总是预想最坏，这不丢人。",
+  "en": "It's okay to 我总是预想最坏 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是想太多」写下来，它就没那么大了。",
+  "en": "Write down '我总是想太多'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我什么事都做不好」写下来，它就没那么大了。",
+  "en": "Write down '我什么事都做不好'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是一切都太晚了，你只是今天有点累。",
+  "en": "You aren't 一切都太晚了; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「别人一定会笑话我」，先睡一觉。",
+  "en": "Don't solve '别人一定会笑话我' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我不敢开口求助」留到明天早上再想。",
+  "en": "Leave '我不敢开口求助' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我不敢开口求助」拆成一个具体问题。",
+  "en": "Turn '我不敢开口求助' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时别人一定会笑话我，这不丢人。",
+  "en": "It's okay to 别人一定会笑话我 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是别人一定会笑话我，你只是今天有点累。",
+  "en": "You aren't 别人一定会笑话我; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是万一搞砸了怎么办，你只是今天有点累。",
+  "en": "You aren't 万一搞砸了怎么办; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我必须马上搞定」，先睡一觉。",
+  "en": "Don't solve '我必须马上搞定' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我不敢开口求助」写下来，它就没那么大了。",
+  "en": "Write down '我不敢开口求助'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我什么事都做不好」换成「先做眼前这一步」。",
+  "en": "Swap '我什么事都做不好' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「为什么偏偏是我」留到明天早上再想。",
+  "en": "Leave '为什么偏偏是我' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我再也无法安心」，先睡一觉。",
+  "en": "Don't solve '我再也无法安心' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我没法停下来」留到明天早上再想。",
+  "en": "Leave '我没法停下来' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我什么事都做不好，你只是今天有点累。",
+  "en": "You aren't 我什么事都做不好; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我再也无法安心，这不丢人。",
+  "en": "It's okay to 我再也无法安心 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时为什么偏偏是我，这不丢人。",
+  "en": "It's okay to 为什么偏偏是我 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我再也无法安心，你只是今天有点累。",
+  "en": "You aren't 我再也无法安心; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我害怕面对明天」写下来，它就没那么大了。",
+  "en": "Write down '我害怕面对明天'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「为什么偏偏是我」，先睡一觉。",
+  "en": "Don't solve '为什么偏偏是我' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「别人一定会笑话我」留到明天早上再想。",
+  "en": "Leave '别人一定会笑话我' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我承受不起这个结果」留到明天早上再想。",
+  "en": "Leave '我承受不起这个结果' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我必须马上搞定」留到明天早上再想。",
+  "en": "Leave '我必须马上搞定' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我不敢开口求助」，先睡一觉。",
+  "en": "Don't solve '我不敢开口求助' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我承受不起这个结果，你只是今天有点累。",
+  "en": "You aren't 我承受不起这个结果; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我承受不起这个结果，这不丢人。",
+  "en": "It's okay to 我承受不起这个结果 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「万一搞砸了怎么办」，先睡一觉。",
+  "en": "Don't solve '万一搞砸了怎么办' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我总是想太多」，先睡一觉。",
+  "en": "Don't solve '我总是想太多' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一搞砸了怎么办」留到明天早上再想。",
+  "en": "Leave '万一搞砸了怎么办' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我撑不住了」换成「先做眼前这一步」。",
+  "en": "Swap '我撑不住了' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是预想最坏」拆成一个具体问题。",
+  "en": "Turn '我总是预想最坏' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我不敢开口求助」换成「先做眼前这一步」。",
+  "en": "Swap '我不敢开口求助' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我不敢开口求助，你只是今天有点累。",
+  "en": "You aren't 我不敢开口求助; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我撑不住了」写下来，它就没那么大了。",
+  "en": "Write down '我撑不住了'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都会失控」留到明天早上再想。",
+  "en": "Leave '一切都会失控' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我再也无法安心」拆成一个具体问题。",
+  "en": "Turn '我再也无法安心' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我撑不住了」拆成一个具体问题。",
+  "en": "Turn '我撑不住了' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都会失控」拆成一个具体问题。",
+  "en": "Turn '一切都会失控' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我再也无法安心」留到明天早上再想。",
+  "en": "Leave '我再也无法安心' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时一切都会失控，这不丢人。",
+  "en": "It's okay to 一切都会失控 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我没法停下来」换成「先做眼前这一步」。",
+  "en": "Swap '我没法停下来' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「一切都会失控」，先睡一觉。",
+  "en": "Don't solve '一切都会失控' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我没法停下来」拆成一个具体问题。",
+  "en": "Turn '我没法停下来' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我没法停下来」，先睡一觉。",
+  "en": "Don't solve '我没法停下来' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我撑不住了」留到明天早上再想。",
+  "en": "Leave '我撑不住了' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「别人一定会笑话我」写下来，它就没那么大了。",
+  "en": "Write down '别人一定会笑话我'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都太晚了」换成「先做眼前这一步」。",
+  "en": "Swap '一切都太晚了' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一搞砸了怎么办」拆成一个具体问题。",
+  "en": "Turn '万一搞砸了怎么办' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我总是预想最坏」，先睡一觉。",
+  "en": "Don't solve '我总是预想最坏' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是预想最坏」留到明天早上再想。",
+  "en": "Leave '我总是预想最坏' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我总是预想最坏，你只是今天有点累。",
+  "en": "You aren't 我总是预想最坏; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是一切都会失控，你只是今天有点累。",
+  "en": "You aren't 一切都会失控; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「为什么偏偏是我」换成「先做眼前这一步」。",
+  "en": "Swap '为什么偏偏是我' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时万一搞砸了怎么办，这不丢人。",
+  "en": "It's okay to 万一搞砸了怎么办 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我承受不起这个结果」拆成一个具体问题。",
+  "en": "Turn '我承受不起这个结果' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「别人一定会笑话我」拆成一个具体问题。",
+  "en": "Turn '别人一定会笑话我' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是预想最坏」换成「先做眼前这一步」。",
+  "en": "Swap '我总是预想最坏' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都会失控」换成「先做眼前这一步」。",
+  "en": "Swap '一切都会失控' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都会失控」写下来，它就没那么大了。",
+  "en": "Write down '一切都会失控'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「为什么偏偏是我」拆成一个具体问题。",
+  "en": "Turn '为什么偏偏是我' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我再也无法安心」写下来，它就没那么大了。",
+  "en": "Write down '我再也无法安心'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都太晚了」留到明天早上再想。",
+  "en": "Leave '一切都太晚了' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我什么事都做不好」拆成一个具体问题。",
+  "en": "Turn '我什么事都做不好' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我承受不起这个结果」换成「先做眼前这一步」。",
+  "en": "Swap '我承受不起这个结果' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我什么事都做不好」留到明天早上再想。",
+  "en": "Leave '我什么事都做不好' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我必须马上搞定」拆成一个具体问题。",
+  "en": "Turn '我必须马上搞定' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时一切都太晚了，这不丢人。",
+  "en": "It's okay to 一切都太晚了 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「一切都太晚了」，先睡一觉。",
+  "en": "Don't solve '一切都太晚了' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都太晚了」拆成一个具体问题。",
+  "en": "Turn '一切都太晚了' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是预想最坏」写下来，它就没那么大了。",
+  "en": "Write down '我总是预想最坏'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我害怕面对明天，你只是今天有点累。",
+  "en": "You aren't 我害怕面对明天; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我害怕面对明天」留到明天早上再想。",
+  "en": "Leave '我害怕面对明天' until tomorrow morning.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "今晚不必解决「我什么事都做不好」，先睡一觉。",
+  "en": "Don't solve '我什么事都做不好' tonight—sleep first.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我必须马上搞定」写下来，它就没那么大了。",
+  "en": "Write down '我必须马上搞定'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我承受不起这个结果」写下来，它就没那么大了。",
+  "en": "Write down '我承受不起这个结果'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「一切都太晚了」写下来，它就没那么大了。",
+  "en": "Write down '一切都太晚了'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「万一搞砸了怎么办」写下来，它就没那么大了。",
+  "en": "Write down '万一搞砸了怎么办'—it shrinks.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是想太多」拆成一个具体问题。",
+  "en": "Turn '我总是想太多' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是为什么偏偏是我，你只是今天有点累。",
+  "en": "You aren't 为什么偏偏是我; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我没法停下来，你只是今天有点累。",
+  "en": "You aren't 我没法停下来; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「我害怕面对明天」拆成一个具体问题。",
+  "en": "Turn '我害怕面对明天' into one concrete question.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "你不是我撑不住了，你只是今天有点累。",
+  "en": "You aren't 我撑不住了; you're just tired today.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我不敢开口求助，这不丢人。",
+  "en": "It's okay to 我不敢开口求助 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "把「别人一定会笑话我」换成「先做眼前这一步」。",
+  "en": "Swap '别人一定会笑话我' for 'do the next small step'.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "允许自己暂时我害怕面对明天，这不丢人。",
+  "en": "It's okay to 我害怕面对明天 for now; no shame.",
+  "cat": "焦虑安抚",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我要先学习再动手」，先出手，再修正。",
+  "en": "Facing '我要先学习再动手': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还缺一个完美方案」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我还缺一个完美方案'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕做出来很烂」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我怕做出来很烂' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕失败丢人」改成今天可交付的一件小事。",
+  "en": "Turn '我怕失败丢人' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我要先学习再动手」的解法不在思考里，在动手里。",
+  "en": "'我要先学习再动手' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我要一次做到位」，先出手，再修正。",
+  "en": "Facing '我要一次做到位': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「等我想清楚再说」的解法不在思考里，在动手里。",
+  "en": "'等我想清楚再说' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还没准备好」改成今天可交付的一件小事。",
+  "en": "Turn '我还没准备好' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我缺少必要的资源」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我缺少必要的资源' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等有整块时间再说」改成今天可交付的一件小事。",
+  "en": "Turn '等有整块时间再说' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我不知道从哪里开始」拖住你，先走一步。",
+  "en": "Don't let '我不知道从哪里开始' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我总是拖延」拖住你，先走一步。",
+  "en": "Don't let '我总是拖延' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我怕失败丢人」的解法不在思考里，在动手里。",
+  "en": "'我怕失败丢人' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我缺少必要的资源」，先出手，再修正。",
+  "en": "Facing '我缺少必要的资源': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要把计划排满」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我要把计划排满'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要一次做到位」改成今天可交付的一件小事。",
+  "en": "Turn '我要一次做到位' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等我想清楚再说」这件事，先做五分钟。",
+  "en": "Spend five minutes on '等我想清楚再说'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我还缺一个完美方案」，先出手，再修正。",
+  "en": "Facing '我还缺一个完美方案': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要先学习再动手」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我要先学习再动手'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我不知道从哪里开始」，先出手，再修正。",
+  "en": "Facing '我不知道从哪里开始': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我还缺一个完美方案」的解法不在思考里，在动手里。",
+  "en": "'我还缺一个完美方案' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「等状态好了再做」的解法不在思考里，在动手里。",
+  "en": "'等状态好了再做' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等状态好了再做」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '等状态好了再做' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我还没准备好」拖住你，先走一步。",
+  "en": "Don't let '我还没准备好' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕做出来很烂」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我怕做出来很烂'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等有整块时间再说」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '等有整块时间再说' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还没准备好」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我还没准备好' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我要做到最好」，先出手，再修正。",
+  "en": "Facing '我要做到最好': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我怕失败丢人」，先出手，再修正。",
+  "en": "Facing '我怕失败丢人': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做到最好」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我要做到最好' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等状态好了再做」改成今天可交付的一件小事。",
+  "en": "Turn '等状态好了再做' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「这件事太难了」拖住你，先走一步。",
+  "en": "Don't let '这件事太难了' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「这件事太难了」改成今天可交付的一件小事。",
+  "en": "Turn '这件事太难了' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我要先学习再动手」拖住你，先走一步。",
+  "en": "Don't let '我要先学习再动手' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道从哪里开始」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我不知道从哪里开始' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「等我想清楚再说」拖住你，先走一步。",
+  "en": "Don't let '等我想清楚再说' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道从哪里开始」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我不知道从哪里开始'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等状态好了再做」这件事，先做五分钟。",
+  "en": "Spend five minutes on '等状态好了再做'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我还缺一个完美方案」拖住你，先走一步。",
+  "en": "Don't let '我还缺一个完美方案' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我怕做出来很烂」拖住你，先走一步。",
+  "en": "Don't let '我怕做出来很烂' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等状态好了再做」换成「先做一个粗糙的版本」。",
+  "en": "Swap '等状态好了再做' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我要把计划排满」，先出手，再修正。",
+  "en": "Facing '我要把计划排满': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做到最好」改成今天可交付的一件小事。",
+  "en": "Turn '我要做到最好' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等我想清楚再说」改成今天可交付的一件小事。",
+  "en": "Turn '等我想清楚再说' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕失败丢人」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我怕失败丢人' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我缺少必要的资源」改成今天可交付的一件小事。",
+  "en": "Turn '我缺少必要的资源' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「这件事太难了」换成「先做一个粗糙的版本」。",
+  "en": "Swap '这件事太难了' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我要把计划排满」拖住你，先走一步。",
+  "en": "Don't let '我要把计划排满' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要一次做到位」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我要一次做到位' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕失败丢人」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我怕失败丢人'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我还没准备好」的解法不在思考里，在动手里。",
+  "en": "'我还没准备好' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕做出来很烂」改成今天可交付的一件小事。",
+  "en": "Turn '我怕做出来很烂' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等有整块时间再说」这件事，先做五分钟。",
+  "en": "Spend five minutes on '等有整块时间再说'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是拖延」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我总是拖延'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是拖延」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我总是拖延' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我要一次做到位」的解法不在思考里，在动手里。",
+  "en": "'我要一次做到位' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等我想清楚再说」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '等我想清楚再说' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是拖延」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我总是拖延' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道从哪里开始」改成今天可交付的一件小事。",
+  "en": "Turn '我不知道从哪里开始' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我要一次做到位」拖住你，先走一步。",
+  "en": "Don't let '我要一次做到位' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我怕失败丢人」拖住你，先走一步。",
+  "en": "Don't let '我怕失败丢人' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「这件事太难了」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '这件事太难了' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我总是拖延」改成今天可交付的一件小事。",
+  "en": "Turn '我总是拖延' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要一次做到位」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我要一次做到位'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「等有整块时间再说」的解法不在思考里，在动手里。",
+  "en": "'等有整块时间再说' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要把计划排满」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我要把计划排满' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我总是拖延」，先出手，再修正。",
+  "en": "Facing '我总是拖延': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等有整块时间再说」换成「先做一个粗糙的版本」。",
+  "en": "Swap '等有整块时间再说' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要把计划排满」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我要把计划排满' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「这件事太难了」，先出手，再修正。",
+  "en": "Facing '这件事太难了': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「这件事太难了」的解法不在思考里，在动手里。",
+  "en": "'这件事太难了' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还缺一个完美方案」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我还缺一个完美方案' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要一次做到位」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我要一次做到位' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还没准备好」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我还没准备好' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我缺少必要的资源」拖住你，先走一步。",
+  "en": "Don't let '我缺少必要的资源' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我要把计划排满」的解法不在思考里，在动手里。",
+  "en": "'我要把计划排满' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「等状态好了再做」拖住你，先走一步。",
+  "en": "Don't let '等状态好了再做' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕失败丢人」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我怕失败丢人' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我不知道从哪里开始」的解法不在思考里，在动手里。",
+  "en": "'我不知道从哪里开始' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要先学习再动手」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我要先学习再动手' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「等有整块时间再说」拖住你，先走一步。",
+  "en": "Don't let '等有整块时间再说' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要把计划排满」改成今天可交付的一件小事。",
+  "en": "Turn '我要把计划排满' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还缺一个完美方案」改成今天可交付的一件小事。",
+  "en": "Turn '我还缺一个完美方案' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还没准备好」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我还没准备好'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「等状态好了再做」，先出手，再修正。",
+  "en": "Facing '等状态好了再做': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我怕做出来很烂」，先出手，再修正。",
+  "en": "Facing '我怕做出来很烂': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要先学习再动手」改成今天可交付的一件小事。",
+  "en": "Turn '我要先学习再动手' into one deliverable today.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "别让「我要做到最好」拖住你，先走一步。",
+  "en": "Don't let '我要做到最好' stall you—take one step.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「等有整块时间再说」，先出手，再修正。",
+  "en": "Facing '等有整块时间再说': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做到最好」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我要做到最好' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我要做到最好」的解法不在思考里，在动手里。",
+  "en": "'我要做到最好' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我怕做出来很烂」的解法不在思考里，在动手里。",
+  "en": "'我怕做出来很烂' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我总是拖延」的解法不在思考里，在动手里。",
+  "en": "'我总是拖延' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我缺少必要的资源」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我缺少必要的资源' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我缺少必要的资源」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我缺少必要的资源'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我不知道从哪里开始」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我不知道从哪里开始' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「等我想清楚再说」，先出手，再修正。",
+  "en": "Facing '等我想清楚再说': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「这件事太难了」这件事，先做五分钟。",
+  "en": "Spend five minutes on '这件事太难了'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "遇到「我还没准备好」，先出手，再修正。",
+  "en": "Facing '我还没准备好': act first, correct later.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要先学习再动手」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我要先学习再动手' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我还缺一个完美方案」缩小到你不可能失败的尺寸。",
+  "en": "Shrink '我还缺一个完美方案' until you can't fail.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「等我想清楚再说」换成「先做一个粗糙的版本」。",
+  "en": "Swap '等我想清楚再说' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "「我缺少必要的资源」的解法不在思考里，在动手里。",
+  "en": "'我缺少必要的资源' is solved by doing, not thinking.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我怕做出来很烂」换成「先做一个粗糙的版本」。",
+  "en": "Swap '我怕做出来很烂' for 'make a rough version'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "把「我要做到最好」这件事，先做五分钟。",
+  "en": "Spend five minutes on '我要做到最好'.",
+  "cat": "行动破局",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太容易累，不必事事完美。",
+  "en": "Allow yourself to 太容易累; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易累」放下，先对自己温和一点。",
+  "en": "Put down '太容易累'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够努力」换成「我这样也可以」。",
+  "en": "Swap '不够努力' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太容易放弃，不必事事完美。",
+  "en": "Allow yourself to 太容易放弃; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易累」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '太容易累'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为太敏感了而苛责自己。",
+  "en": "Don't blame yourself for 太敏感了.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太情绪化」放下，先对自己温和一点。",
+  "en": "Put down '太情绪化'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太情绪化，不必事事完美。",
+  "en": "Allow yourself to 太情绪化; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太普通了，不必事事完美。",
+  "en": "Allow yourself to 太普通了; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易放弃」放下，先对自己温和一点。",
+  "en": "Put down '太容易放弃'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够有趣」改成「我正在学着接纳自己」。",
+  "en": "Swap '不够有趣' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太敏感了，不必事事完美。",
+  "en": "Allow yourself to 太敏感了; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够成功」改成「我正在学着接纳自己」。",
+  "en": "Swap '不够成功' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太敏感了」换成「我这样也可以」。",
+  "en": "Swap '太敏感了' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太在意别人」改成「我正在学着接纳自己」。",
+  "en": "Swap '太在意别人' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够自律」换成「我这样也可以」。",
+  "en": "Swap '不够自律' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为太普通了而苛责自己。",
+  "en": "Don't blame yourself for 太普通了.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太情绪化」改成「我正在学着接纳自己」。",
+  "en": "Swap '太情绪化' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不够自律，不必事事完美。",
+  "en": "Allow yourself to 不够自律; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易放弃」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '太容易放弃'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够合群」放下，先对自己温和一点。",
+  "en": "Put down '不够合群'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易放弃」改成「我正在学着接纳自己」。",
+  "en": "Swap '太容易放弃' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「太情绪化」不代表你不好，只代表你是人。",
+  "en": "'太情绪化' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够坚强」换成「我这样也可以」。",
+  "en": "Swap '不够坚强' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易累」换成「我这样也可以」。",
+  "en": "Swap '太容易累' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够优秀」换成「我这样也可以」。",
+  "en": "Swap '不够优秀' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「太拧巴」不代表你不好，只代表你是人。",
+  "en": "'太拧巴' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不够成功，不必事事完美。",
+  "en": "Allow yourself to 不够成功; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「不够成功」不代表你不好，只代表你是人。",
+  "en": "'不够成功' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太在意别人」换成「我这样也可以」。",
+  "en": "Swap '太在意别人' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易累」改成「我正在学着接纳自己」。",
+  "en": "Swap '太容易累' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太敏感了」放下，先对自己温和一点。",
+  "en": "Put down '太敏感了'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「不够坚强」不代表你不好，只代表你是人。",
+  "en": "'不够坚强' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太在意别人」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '太在意别人'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为不够有趣而苛责自己。",
+  "en": "Don't blame yourself for 不够有趣.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够坚强」改成「我正在学着接纳自己」。",
+  "en": "Swap '不够坚强' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不够有趣，不必事事完美。",
+  "en": "Allow yourself to 不够有趣; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「不够聪明」不代表你不好，只代表你是人。",
+  "en": "'不够聪明' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为太容易累而苛责自己。",
+  "en": "Don't blame yourself for 太容易累.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太在意别人」放下，先对自己温和一点。",
+  "en": "Put down '太在意别人'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够优秀」改成「我正在学着接纳自己」。",
+  "en": "Swap '不够优秀' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太容易放弃」换成「我这样也可以」。",
+  "en": "Swap '太容易放弃' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太情绪化」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '太情绪化'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够成功」换成「我这样也可以」。",
+  "en": "Swap '不够成功' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够优秀」放下，先对自己温和一点。",
+  "en": "Put down '不够优秀'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不够努力，不必事事完美。",
+  "en": "Allow yourself to 不够努力; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为不够聪明而苛责自己。",
+  "en": "Don't blame yourself for 不够聪明.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太在意别人，不必事事完美。",
+  "en": "Allow yourself to 太在意别人; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够自律」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '不够自律'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够成功」放下，先对自己温和一点。",
+  "en": "Put down '不够成功'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为不够努力而苛责自己。",
+  "en": "Don't blame yourself for 不够努力.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己太拧巴，不必事事完美。",
+  "en": "Allow yourself to 太拧巴; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为不够合群而苛责自己。",
+  "en": "Don't blame yourself for 不够合群.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够有趣」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '不够有趣'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够有趣」换成「我这样也可以」。",
+  "en": "Swap '不够有趣' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太拧巴」改成「我正在学着接纳自己」。",
+  "en": "Swap '太拧巴' for 'I'm learning to accept myself'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太普通了」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '太普通了'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为不够自律而苛责自己。",
+  "en": "Don't blame yourself for 不够自律.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够坚强」放下，先对自己温和一点。",
+  "en": "Put down '不够坚强'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "允许自己不够聪明，不必事事完美。",
+  "en": "Allow yourself to 不够聪明; perfection isn't required.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「太在意别人」不代表你不好，只代表你是人。",
+  "en": "'太在意别人' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太普通了」放下，先对自己温和一点。",
+  "en": "Put down '太普通了'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够成功」说成「我还需要时间」。",
+  "en": "Say 'I need more time' instead of '不够成功'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太情绪化」换成「我这样也可以」。",
+  "en": "Swap '太情绪化' for 'this is okay too'.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「太拧巴」放下，先对自己温和一点。",
+  "en": "Put down '太拧巴'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「不够合群」不代表你不好，只代表你是人。",
+  "en": "'不够合群' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为不够优秀而苛责自己。",
+  "en": "Don't blame yourself for 不够优秀.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "「不够优秀」不代表你不好，只代表你是人。",
+  "en": "'不够优秀' doesn't make you bad—just human.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "你不必因为太在意别人而苛责自己。",
+  "en": "Don't blame yourself for 太在意别人.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「不够自律」放下，先对自己温和一点。",
+  "en": "Put down '不够自律'; be gentler with yourself.",
+  "cat": "自我接纳",
+  "tags": []
+ },
+ {
+  "cn": "把「我已经开始了」记在心里，这就足够。",
+  "en": "Remember: I have started. That is enough.",
+  "cat": "自我接纳",
+  "tags": []
+ }
 ];
 
 // ========== 晨诵 ==========
@@ -294,6 +5686,11 @@ function saveManualRecite() {
   if (!val) { alert('请输入内容'); return; }
   const newItem = { id: Date.now(), text: val, date: new Date().toLocaleDateString() };
   appData.reciteCustom.unshift(newItem);
+  // 同步存入格言资料库（浸润滋养·晨诵摘录）
+  ensureMorningCat();
+  const firstLine = val.split(/\n/)[0].trim().slice(0, 60);
+  customQuoteList.unshift({ id: Date.now() + Math.floor(Math.random()*1000), cn: firstLine, en: "", cat: MORNING_CAT, tags: ["晨诵"], custom: true, date: newItem.date });
+  saveCustomQuotes();
   currentIsCustom = true;
   currentCustomId = newItem.id;
   save(); input.value = '';
@@ -330,6 +5727,10 @@ function deleteCustom(idx) {
     currentIsCustom = false; currentCustomId = null; renderReciteDisplay();
   }
   appData.reciteCustom.splice(idx, 1); save(); renderCustomList();
+  // 同步移除格言库中已不存在的晨诵摘录
+  const reciteSnips = new Set(appData.reciteCustom.map(r => r.text.split(/\n/)[0].trim().slice(0, 60)));
+  customQuoteList = customQuoteList.filter(q => (q.tags||[]).includes("晨诵") ? reciteSnips.has(q.cn) : true);
+  saveCustomQuotes();
 }
 
 // ========== 晨立 ==========
@@ -678,6 +6079,11 @@ renderMorning();
 renderPrescription();
 renderSavedMatches();
 renderYeXing();
+ensureMorningCat();
+if(customCategories.length <= 5 && customQuoteList.length > 0) {
+  const extra = [...new Set(customQuoteList.map(q => q.cat))].filter(c => !customCategories.includes(c));
+  if(extra.length) { customCategories.push(...extra); saveCustomCats(); }
+}
 refreshMainCatSelect();
 </script>
 </body>
